@@ -23,7 +23,7 @@ const supplementalCreators=[
   ...creatorExpansion,
   ...biliSeason,
   ...biliWave,
-  {id:303000000229,name:'Controls209',category:'实况',rank:6,platform:'社区',avatar:'avatars/303000000229.webp',avatarProvided:true}
+  {id:303000000229,name:'Controls209',category:'实况',rank:6,platform:'社区',url:coreCreators[0].url,channelTitle:'不风采的琴 · 动画角色',avatar:'avatars/303000000229.webp',avatarProvided:true}
 ];
 const realRoster=[...coreCreators,...supplementalCreators].map(item=>({...item,rank:Math.max(1,item.rank)}));
 const roster = [...realRoster,...fictionalRoster()];
@@ -47,7 +47,7 @@ const defaults = {
   version:4,fastTier:0,hideFiction:false,copies:{},overrides:{},changes:[],draws:0,sound:true,volume:75,reduceMotion:false,
   xp:0,chests:0,opened:0,stock:initialStock,pity:0,rareDraws:0,goldClaimed:0,
   openedKinds:{},chestClaims:0,marketClaims:0,favorites:{},seen:{},peaks:{},
-  gifted:{},packChoiceClaimed:false,marketRound:0,shelfClaims:{},basicLast:0
+  gifted:{},giftDaily:{date:'',count:0},recentPulls:[],packChoiceClaimed:false,marketRound:0,shelfClaims:{},basicLast:0
 };
 let state = {...defaults, stock:stockFromSave()};
 try {
@@ -62,6 +62,7 @@ try {
   state.fastTier=saved.fastTier ?? (saved.fast?1:0);
   delete state.fast;
   state.version=4;
+  if(!Array.isArray(state.recentPulls))state.recentPulls=[];
 } catch {}
 function save() {
   try { localStorage.setItem(key, JSON.stringify(state)); }
@@ -314,13 +315,27 @@ function draw(pool,chances,type,guaranteed,ownedFiction) {
   const rank=chances.findIndex(weight=>(remaining-=weight)<0);
   const candidates=pool.filter(item=>currentRank(item)===rank);
   const chance=realChanceByRank[rank]*(hasGuarantee(type)?.26:1);
+  const recent=state.recentPulls.slice(-20);
+  const recentIds=new Set(recent);
+  const recentNames=new Set(recent.map(id=>cardById(id)?.name).filter(Boolean));
+  const freshEnough=item=>!recentIds.has(item.id)&&!recentNames.has(item.name);
+  const pick=items=>items[Math.floor(Math.random()*items.length)];
   if(mixed(type)&&!guaranteed&&(!candidates.length||Math.random()>=chance)) {
-    const repeats=ownedFiction?.[rank];
-    const repeatChance=repeats?.length?Math.min(.76,.34+repeats.length*.012):0;
-    const item=Math.random()<repeatChance?repeats[Math.floor(Math.random()*repeats.length)]:randomProcedural(rank);
-    return {item,rank};
+    const repeats=(ownedFiction?.[rank]||[]).filter(freshEnough);
+    const repeatChance=rank<=1?.08:.12;
+    if(repeats.length&&Math.random()<repeatChance)return {item:pick(repeats),rank};
+    let fallback;
+    for(let i=0;i<24;i++){
+      const item=randomProcedural(rank);
+      if(!fallback||freshEnough(item))fallback=item;
+      if(freshEnough(item)&&!state.copies[item.id])return {item,rank};
+    }
+    return {item:fallback,rank};
   }
-  return {item:candidates[Math.floor(Math.random()*candidates.length)],rank};
+  const nonRecent=candidates.filter(freshEnough);
+  const eligible=nonRecent.length?nonRecent:candidates;
+  const unowned=eligible.filter(item=>!state.copies[item.id]);
+  return {item:pick(unowned.length&&Math.random()<.88?unowned:eligible),rank};
 }
 function animate(node, frames, duration, easing = 'cubic-bezier(.18,.84,.29,1.05)') {
   if (motionQuery.matches) return Promise.resolve();
@@ -990,6 +1005,7 @@ async function openPack(fast=false) {
     if(position===0 && hasGuarantee(type))guaranteedSlot=Math.floor(Math.random()*type.count);
     const guaranteed=position===guaranteedSlot;
     const pull=draw(pool,poolWeights(pool,type,guaranteed,oldLevel),type,guaranteed,ownedFiction);
+    state.recentPulls=[...state.recentPulls.slice(-19),pull.item.id];
     if(type.id==='basic')state.pity=pull.rank>=2?0:state.pity+1;
     if(pull.rank>=2)state.rareDraws++;
     state.xp+=xpByRank[pull.rank];
@@ -1014,9 +1030,11 @@ async function openPack(fast=false) {
   openingPace=scenePace();
   ruptureRank=pulls.reduce((rank,pull)=>Math.max(rank,pull.rank),0);
   const startingEdge=tear.edge;
-  soundCue('tear',ruptureRank);
+  const tearAudio={edge:startingEdge,time:-Infinity};
+  if(startingEdge===0)soundCue('tear-start',0);
   await openingPace.wait(startingEdge>0?285:375,progress=>{
     tear.edge=startingEdge+(1.15-startingEdge)*(1-(1-progress)**1.36);
+    playTearProgress(tearAudio,tear.edge);
   });
   burst(ruptureRank,true);
   soundCue('tear-release',ruptureRank);
@@ -1028,6 +1046,13 @@ async function openPack(fast=false) {
 
 const packTilt=Math.PI*.28;
 const tearThreshold=.8;
+function playTearProgress(tracker,edge){
+  if(edge<tracker.edge){tracker.edge=edge;return;}
+  const now=performance.now(),delta=edge-tracker.edge;
+  if(delta<.025||now-tracker.time<32)return;
+  tracker.edge=edge;tracker.time=now;
+  soundCue('tear-drag',Math.min(8,Math.round(delta*40)));
+}
 function sealProgress(drag,x){
   return Math.min(1,Math.max(0,(x-drag.x)*drag.direction/drag.sealWidth));
 }
@@ -1071,8 +1096,10 @@ pack.addEventListener('pointermove',event=>{
       tear.direction=drag.direction;
       wakeAudio();
       soundCue('tear-start',0);
+      drag.tearAudio={edge:0,time:-Infinity};
     }
     tear.edge=sealProgress(drag,event.clientX);
+    playTearProgress(drag.tearAudio,tear.edge);
     target.roll=drag.direction*Math.min(.08,tear.edge*.14);
     if(tear.edge>tearThreshold){
       endGesture(event,true);

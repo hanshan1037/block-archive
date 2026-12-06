@@ -1,6 +1,6 @@
 'use strict';
 
-const release='13';
+const release='14';
 const shellCache='block-shell-'+release;
 const portraitCache='block-portraits-'+release;
 const scriptFiles=['motion','progression','foil','sound','skin','creators','bili-additions','creator-expansion','avatar-corrections','bili-season','bili-wave','game','archive','pwa'];

@@ -81,6 +81,13 @@ function createPackSound(context) {
         foil(at,1650,.07,.085,4150,1.6);
         return;
       }
+      if(event==='tear-drag'){
+        const strength=Math.max(0,Math.min(8,rank))/8;
+        const center=1700+Math.random()*1450+strength*1100;
+        foil(at,center,.047+strength*.025,.055+strength*.07,center*1.6,1.5);
+        if(strength>.3)foil(at+.014,center*1.25,.033,.037+strength*.035,center*.72,2.1);
+        return;
+      }
       if(event==='tear'){foilSeam(at);return;}
       if(event==='tear-release'){
         foil(at,4200,.085,.09,1180,1.45);

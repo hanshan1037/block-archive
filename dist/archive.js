@@ -313,7 +313,7 @@ function showDetail(item,origin) {
     let link;
     if(item.avatarProvided)facts.append(make('span','','头像由玩家提供'));
     if(item.url||item.platform!=='社区'){
-      link=make('a','secondary channel-link',item.url?'打开频道主页':item.platform==='B站'?'在 B 站搜索':'在 YouTube 搜索');
+      link=make('a','secondary channel-link',item.id===303000000229?'打开不风采的琴主页':item.url?'打开频道主页':item.platform==='B站'?'在 B 站搜索':'在 YouTube 搜索');
       const query=encodeURIComponent(item.name+' Minecraft');
       link.href=item.url||(item.platform==='B站' ? 'https://search.bilibili.com/all?keyword='+encodeURIComponent(item.name) : 'https://www.youtube.com/results?search_query='+query);
       link.target='_blank';
@@ -378,6 +378,17 @@ function numberField(title,min,max,value){
   root.append(label,controls);
   return {root,input};
 }
+const giftDayFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});
+function giftRemaining(now=new Date()){
+  const date=giftDayFormatter.format(now);
+  if(state.giftDaily?.date!==date)state.giftDaily={date,count:0};
+  return Math.max(0,3-(Number(state.giftDaily.count)||0));
+}
+function consumeGift(){
+  if(!giftRemaining())return false;
+  state.giftDaily.count++;
+  return true;
+}
 function chooseGiftPack(repeatable=false){
   showModal(repeatable?'自选卡包补给':'自选一份卡包');
   const quantity=numberField('加入库存的包数',1,50,1);
@@ -389,7 +400,10 @@ function chooseGiftPack(repeatable=false){
       if(repeatable&&!quantity.input.reportValidity())return;
       const amount=repeatable?quantity.input.valueAsNumber:1;
       if(!Number.isInteger(amount)||amount<1||amount>50)return;
-      if(!repeatable)state.packChoiceClaimed=true;
+      if(!repeatable){
+        if(!consumeGift()){showToast('今日礼物码兑换次数已用完');return;}
+        state.packChoiceClaimed=true;
+      }
       state.stock[type.id]=(state.stock[type.id]||0)+amount;
       save();
       syncPack();
@@ -466,6 +480,7 @@ q('#redeem').addEventListener('click',()=>{
   const submit = make('button','primary','兑换');
   const result = make('p','gift-result');
   result.setAttribute('role','status');
+  result.textContent=`今日普通礼物码剩余 ${giftRemaining()} / 3 次（北京时间零点刷新）`;
   form.append(input,submit,result);
   form.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -483,6 +498,7 @@ q('#redeem').addEventListener('click',()=>{
     }
     if(chooser){
       if(state.packChoiceClaimed)result.textContent='这份自选奖励已在本浏览器领取。';
+      else if(!giftRemaining())result.textContent='今日普通礼物码兑换次数已用完（北京时间零点刷新）。';
       else chooseGiftPack();
       return;
     }
@@ -498,6 +514,7 @@ q('#redeem').addEventListener('click',()=>{
     const item=id===null?null:cardById(id);
     if(!item){result.textContent='未识别到这张方块档案卡。';return;}
     if(state.gifted[id]){result.textContent='这个礼物码已在本浏览器兑换。';return;}
+    if(!consumeGift()){result.textContent='今日普通礼物码兑换次数已用完（北京时间零点刷新）。';return;}
     state.gifted[id]=true;
     acquire(item);
     saveWithTrophies();
@@ -719,7 +736,7 @@ function renderMarket(){
     const illustration=make('div','market-art');
     illustration.append(packImage(type));
     const caption=make('div','market-caption');
-    caption.append(make('h2','',type.name+(basic?' ×5':'')),make('p','',gold?'每升 10 级可领 1 包 · 每包 1 张':type.description));
+    caption.append(make('h2','',type.name+(basic?' ×5':'')));
     const action=gold?(claimed?`等级 ${nextGold} 可领取`:`免费领取 ×${amount}`):claimed?(basic?'等待补货':'本轮已领取'):'免费领取';
     const claim=button('primary',action,()=>{
       const current=Date.now();
@@ -767,35 +784,6 @@ setInterval(()=>{
   basic.textContent = left>0 ? countdown(left)+' 后可领' : '免费领取';
 },1000);
 
-function renderNews() {
-  const panel = q('#news-list');
-  panel.replaceChildren(make('h2','','变动记录'));
-  if (!state.changes.length) panel.append(make('p','','暂无稀有度变动。'));
-  state.changes.forEach(({id,previous,next,time})=>{
-    const item = cardById(id);
-    if (!item) return;
-    const entry = make('div','entry');
-    const bump = make('strong','',`${tiers[previous]} 升至 ${tiers[next]}`);
-    bump.style.color = colors[next];
-    entry.append(make('span','',item.name),bump,make('small','',new Date(time).toLocaleDateString('zh-CN')));
-    panel.append(entry);
-  });
-}
-q('#simulate').addEventListener('click',()=>{
-  const candidates = realRoster.filter(item=>currentRank(item)<4);
-  if (!candidates.length) {
-    q('#simulate').disabled = true;
-    q('#simulate').textContent = '本轮模拟已结束';
-    return;
-  }
-  const item = candidates[Math.floor(Math.random()*candidates.length)];
-  const previous = currentRank(item);
-  const next = previous+1;
-  state.overrides[item.id] = next;
-  state.changes.unshift({id:item.id,previous,next,time:Date.now()});
-  save();
-  renderNews();
-});
 const modalMotion=driveSpring(createSpring(0),value=>{
   dialog.style.transform=`translateY(${(1-value)*16}px) scale(${.965+value*.035})`;
   dialog.style.opacity=String(Math.max(0,Math.min(1,value)));
@@ -858,12 +846,12 @@ q('#settings').addEventListener('click',()=>{
     }));
     dialog.querySelector('form[method=dialog] button').textContent='取消';
   }));
-  list.append(make('p','muted','方块档案 · 第 13 版。收藏与设置保存在此浏览器。'));
+  list.append(make('p','muted','方块档案 · 第 14 版。收藏与设置保存在此浏览器。'));
 
   dialogBody.append(list);
 });
 
-const panels=['pack','collection','trophies','market','news','detail'];
+const panels=['pack','collection','trophies','market','detail'];
 const panelMotion=Object.fromEntries(panels.map(name=>{
   const panel=q('#'+name+'-view');
   const spring=createSpring(name==='pack'?1:0);
@@ -908,7 +896,6 @@ function setView(view) {
   if (view==='collection') renderGallery();
   if (view==='trophies') renderTrophies();
   if (view==='market') renderMarket();
-  if (view==='news') renderNews();
   if (view==='pack') {resizeEffects();startFoil();}
   window.scrollTo(0,0);
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-block-release="13">
+<html lang="zh-CN" data-block-release="14">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -9,26 +9,26 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icons/app-192.png">
 <link rel="apple-touch-icon" href="/icons/app-180.png">
-<link rel="stylesheet" href="style.css?v=13">
-<script src="motion.js?v=13" defer></script>
-<script src="progression.js?v=13" defer></script>
-<script src="foil.js?v=13" defer></script>
-<script src="sound.js?v=13" defer></script>
-<script src="skin.js?v=13" defer></script>
-<script src="creators.js?v=13" defer></script>
-<script src="bili-additions.js?v=13" defer></script>
-<script src="creator-expansion.js?v=13" defer></script>
-<script src="avatar-corrections.js?v=13" defer></script>
-<script src="bili-season.js?v=13" defer></script>
-<script src="bili-wave.js?v=13" defer></script>
-<script src="game.js?v=13" defer></script>
-<script src="archive.js?v=13" defer></script>
-<script src="pwa.js?v=13" defer></script>
+<link rel="stylesheet" href="style.css?v=14">
+<script src="motion.js?v=14" defer></script>
+<script src="progression.js?v=14" defer></script>
+<script src="foil.js?v=14" defer></script>
+<script src="sound.js?v=14" defer></script>
+<script src="skin.js?v=14" defer></script>
+<script src="creators.js?v=14" defer></script>
+<script src="bili-additions.js?v=14" defer></script>
+<script src="creator-expansion.js?v=14" defer></script>
+<script src="avatar-corrections.js?v=14" defer></script>
+<script src="bili-season.js?v=14" defer></script>
+<script src="bili-wave.js?v=14" defer></script>
+<script src="game.js?v=14" defer></script>
+<script src="archive.js?v=14" defer></script>
+<script src="pwa.js?v=14" defer></script>
 </head>
 <body>
 <header class="top">
   <button class="brand" data-view="pack" aria-label="方块档案首页"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>BLOCK<span class="accent">.</span><small>方块档案</small></span></button>
-  <nav aria-label="主菜单"><button data-view="pack" aria-current="page">开包</button><button data-view="collection">图鉴</button><button data-view="trophies">奖杯</button><button data-view="market">补给</button><button data-view="news">动态</button></nav>
+  <nav aria-label="主菜单"><button data-view="pack" aria-current="page">开包</button><button data-view="collection">图鉴</button><button data-view="trophies">奖杯</button><button data-view="market">补给</button></nav>
   <div class="top-end"><span id="record" class="record"></span><button id="sound" class="icon-button" aria-label="音效" aria-pressed="false">♫<span></span></button><button id="settings" class="icon-button" aria-label="设置" title="设置">⚙</button></div>
 </header>
 <main class="shell">
@@ -82,11 +82,6 @@
     <div class="title-row"><div><div class="series"><span></span>S01 / 创世纪</div><h1>补给站</h1></div></div>
     <div class="market-head"><span>全部补给免费</span><span id="market-reset"></span></div>
     <div id="market-list" class="market-list"></div>
-  </section>
-  <section id="news-view" hidden>
-    <div class="title-row"><div><div class="series"><span></span>S01 / 创世纪</div><h1>卡池动态</h1></div></div>
-    <div class="archive-panel"><h2>模拟人气更新</h2><p>模拟一位创作者的人气升阶。图鉴、卡池和已收藏的卡会同步更新。</p><button id="simulate" class="primary">模拟一次更新</button></div>
-    <div id="news-list" class="archive-panel" aria-live="polite"></div>
   </section>
   <section id="detail-view" hidden></section>
   <footer><span>方块档案 · Minecraft 社区同人收藏游戏</span><span>收藏保存在此浏览器</span></footer>
