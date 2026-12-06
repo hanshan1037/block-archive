@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN" data-block-release="13">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10141a">
+<meta name="description" content="方块档案是一款 Minecraft 创作者收藏游戏。开启卡包，收录来自 B 站和 YouTube 的创作者。">
+<title>BLOCK · 方块档案</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/app-192.png">
+<link rel="apple-touch-icon" href="/icons/app-180.png">
+<link rel="stylesheet" href="style.css?v=13">
+<script src="motion.js?v=13" defer></script>
+<script src="progression.js?v=13" defer></script>
+<script src="foil.js?v=13" defer></script>
+<script src="sound.js?v=13" defer></script>
+<script src="skin.js?v=13" defer></script>
+<script src="creators.js?v=13" defer></script>
+<script src="bili-additions.js?v=13" defer></script>
+<script src="creator-expansion.js?v=13" defer></script>
+<script src="avatar-corrections.js?v=13" defer></script>
+<script src="bili-season.js?v=13" defer></script>
+<script src="bili-wave.js?v=13" defer></script>
+<script src="game.js?v=13" defer></script>
+<script src="archive.js?v=13" defer></script>
+<script src="pwa.js?v=13" defer></script>
+</head>
+<body>
+<header class="top">
+  <button class="brand" data-view="pack" aria-label="方块档案首页"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>BLOCK<span class="accent">.</span><small>方块档案</small></span></button>
+  <nav aria-label="主菜单"><button data-view="pack" aria-current="page">开包</button><button data-view="collection">图鉴</button><button data-view="trophies">奖杯</button><button data-view="market">补给</button><button data-view="news">动态</button></nav>
+  <div class="top-end"><span id="record" class="record"></span><button id="sound" class="icon-button" aria-label="音效" aria-pressed="false">♫<span></span></button><button id="settings" class="icon-button" aria-label="设置" title="设置">⚙</button></div>
+</header>
+<main class="shell">
+  <section id="pack-view">
+    <div class="title-row"><div><div class="series"><span></span>S01 / 创世纪</div><h1>卡包工坊</h1></div><div class="title-stat"><strong id="owned">00</strong><span>张已收录</span></div></div>
+    <div class="player-bar">
+      <div class="xp-panel"><div><strong id="level">等级 1</strong><span id="xp-value">0 / 10 XP</span></div><div id="xp-track" class="xp-track" role="progressbar" aria-label="本级经验" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0"><span id="xp-glow" aria-hidden="true"></span></div></div>
+      <button class="secondary box-button" id="chests">升级宝箱 <b id="chest-total">0</b></button>
+    </div>
+    <div class="stage" id="stage" data-phase="idle">
+      <div class="terrain" aria-hidden="true"></div><div class="grid" aria-hidden="true"></div><div class="aura" aria-hidden="true"></div>
+      <div class="stage-label"><span></span> <b id="stage-label">创世纪基础包</b></div><button class="stage-odds" id="odds">概率</button>
+      <div class="pack-scene" id="pack-scene">
+        <button class="pack-hit" id="pack-hit" aria-label="开启卡包">
+          <div class="pack-float"><div class="pack-motion" id="pack-motion">
+            <img id="foil-fallback" alt=""><canvas id="foil-3d" aria-hidden="true"></canvas><canvas id="foil-light" aria-hidden="true"></canvas>
+          </div></div>
+        </button>
+      </div>
+      <div id="reveal" class="reveal" hidden></div>
+      <canvas id="effects" aria-hidden="true"></canvas>
+      <div id="pack-info" class="pack-info"></div><div id="stage-status" class="stage-status" aria-live="polite">拖动包身旋转 · 点击卡包或横划封口开启</div>
+    </div>
+    <div class="controls" id="fast-controls" hidden>
+      <div class="active-pack"><strong id="pack-name"></strong><span id="pack-meta"></span></div>
+      <div class="draw-controls"><div class="amount" role="group" aria-label="连开包数"><button data-count="2" aria-pressed="false">×2</button><button data-count="5" aria-pressed="false">×5</button><button data-count="10" aria-pressed="false">×10</button><button data-count="all" aria-pressed="true">全部</button></div><button class="primary" id="open">全开基础包</button></div>
+    </div>
+    <section class="inventory" aria-labelledby="inventory-title"><div class="section-header"><h2 id="inventory-title">我的卡包</h2><button id="redeem" class="secondary">兑换礼物码</button></div><div id="pack-stock" class="pack-stock"></div></section>
+
+  </section>
+  <section id="collection-view" hidden>
+    <div class="title-row"><div><div class="series"><span></span>S01 / 创世纪</div><h1>创作者图鉴</h1></div><div class="title-stat"><strong id="collection-total">00</strong><span>张已收录</span></div></div>
+    <div class="gallery-filters" id="gallery-filters">
+      <input id="search" type="search" placeholder="搜索创作者、专长或阶段" aria-label="搜索创作者">
+      <select id="gallery-platform" aria-label="图鉴平台"><option value="">全部来源</option><option>B站</option><option>YouTube</option><option>社区</option><option>虚构</option></select>
+      <select id="gallery-category" aria-label="分类"><option value="">全部分类</option></select>
+      <select id="gallery-owned" aria-label="收录状态"><option value="">全部已收录</option><option value="favorites">我的最爱</option></select>
+      <select id="gallery-sort" aria-label="排序"><option value="audience">按创作者体量</option><option value="id">按档案编号</option><option value="recent">最近收录</option><option value="rarity">稀有度优先</option><option value="copies">持有张数</option></select>
+    </div>
+    <div class="collection-tools"><select id="gallery-group" aria-label="团体"><option value="">全部团体</option><option>Hermitcraft</option><option value="independent">未标注团体</option></select><button id="hide-fiction" class="secondary" aria-pressed="false">隐藏虚构创作者</button></div>
+    <div id="rarity-filters" class="rarity-filters" aria-label="按稀有度筛选"></div>
+    <p id="gallery-count" class="gallery-count"></p>
+    <div id="gallery-pagination" class="gallery-pagination" aria-label="图鉴分页" hidden></div>
+    <div id="gallery" class="gallery"></div>
+  </section>
+  <section id="trophies-view" hidden>
+    <div class="title-row"><div><div class="series"><span></span>S01 / 创世纪</div><h1>收藏奖杯</h1></div></div>
+    <div id="trophy-stats" class="archive-panel trophy-stats"></div><div id="trophy-list" class="trophy-list"></div>
+  </section>
+  <section id="market-view" hidden>
+    <div class="title-row"><div><div class="series"><span></span>S01 / 创世纪</div><h1>补给站</h1></div></div>
+    <div class="market-head"><span>全部补给免费</span><span id="market-reset"></span></div>
+    <div id="market-list" class="market-list"></div>
+  </section>
+  <section id="news-view" hidden>
+    <div class="title-row"><div><div class="series"><span></span>S01 / 创世纪</div><h1>卡池动态</h1></div></div>
+    <div class="archive-panel"><h2>模拟人气更新</h2><p>模拟一位创作者的人气升阶。图鉴、卡池和已收藏的卡会同步更新。</p><button id="simulate" class="primary">模拟一次更新</button></div>
+    <div id="news-list" class="archive-panel" aria-live="polite"></div>
+  </section>
+  <section id="detail-view" hidden></section>
+  <footer><span>方块档案 · Minecraft 社区同人收藏游戏</span><span>收藏保存在此浏览器</span></footer>
+</main>
+<div id="reward-flight" aria-hidden="true"></div><div id="reward-note" role="status" hidden></div>
+<dialog id="dialog"><div id="dialog-body"></div><form method="dialog"><button class="secondary">关闭</button></form></dialog>
+</body></html>
