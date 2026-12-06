@@ -313,7 +313,7 @@ function showDetail(item,origin) {
     let link;
     if(item.avatarProvided)facts.append(make('span','','头像由玩家提供'));
     if(item.url||item.platform!=='社区'){
-      link=make('a','secondary channel-link',item.id===303000000229?'打开不风采的琴主页':item.url?'打开频道主页':item.platform==='B站'?'在 B 站搜索':'在 YouTube 搜索');
+      link=make('a','secondary channel-link',item.id===303000000229?'打开不风采的琴主页':item.storyCharacter?'查看角色资料':item.url?'打开频道主页':item.platform==='B站'?'在 B 站搜索':'在 YouTube 搜索');
       const query=encodeURIComponent(item.name+' Minecraft');
       link.href=item.url||(item.platform==='B站' ? 'https://search.bilibili.com/all?keyword='+encodeURIComponent(item.name) : 'https://www.youtube.com/results?search_query='+query);
       link.target='_blank';
@@ -418,7 +418,8 @@ function chooseGiftPack(repeatable=false){
 function chooseGiftCards(){
   showModal('自选稀有度卡牌');
   const form=make('form','cheat-form');
-  const label=make('label','number-field','卡牌稀有度');
+  const label=make('div','number-field rarity-field');
+  label.append(make('span','','卡牌稀有度'));
   const select=make('select');
   select.setAttribute('aria-label','卡牌稀有度');
   for(const [rank,tier] of tiers.entries()){
@@ -447,6 +448,7 @@ function chooseGiftCards(){
     showToast(`已收录 ${amount} 张 ${tiers[rank]} 卡 · 新卡 ${newCards} 张`);
   });
   dialogBody.append(form);
+  inlineFilter(select);
 }
 function customizePlayer(action){
   const level=action==='level';
@@ -480,7 +482,7 @@ q('#redeem').addEventListener('click',()=>{
   const submit = make('button','primary','兑换');
   const result = make('p','gift-result');
   result.setAttribute('role','status');
-  result.textContent=`今日普通礼物码剩余 ${giftRemaining()} / 3 次（北京时间零点刷新）`;
+  result.textContent=`今日礼物码兑换剩余 ${giftRemaining()} / 3 次（北京时间零点刷新）`;
   form.append(input,submit,result);
   form.addEventListener('submit',async event=>{
     event.preventDefault();
@@ -498,7 +500,7 @@ q('#redeem').addEventListener('click',()=>{
     }
     if(chooser){
       if(state.packChoiceClaimed)result.textContent='这份自选奖励已在本浏览器领取。';
-      else if(!giftRemaining())result.textContent='今日普通礼物码兑换次数已用完（北京时间零点刷新）。';
+      else if(!giftRemaining())result.textContent='今日礼物码兑换次数已用完（北京时间零点刷新）。';
       else chooseGiftPack();
       return;
     }
@@ -514,7 +516,7 @@ q('#redeem').addEventListener('click',()=>{
     const item=id===null?null:cardById(id);
     if(!item){result.textContent='未识别到这张方块档案卡。';return;}
     if(state.gifted[id]){result.textContent='这个礼物码已在本浏览器兑换。';return;}
-    if(!consumeGift()){result.textContent='今日普通礼物码兑换次数已用完（北京时间零点刷新）。';return;}
+    if(!consumeGift()){result.textContent='今日礼物码兑换次数已用完（北京时间零点刷新）。';return;}
     state.gifted[id]=true;
     acquire(item);
     saveWithTrophies();
@@ -846,7 +848,7 @@ q('#settings').addEventListener('click',()=>{
     }));
     dialog.querySelector('form[method=dialog] button').textContent='取消';
   }));
-  list.append(make('p','muted','方块档案 · 第 14 版。收藏与设置保存在此浏览器。'));
+  list.append(make('p','muted','方块档案 · 第 15 版。收藏与设置保存在此浏览器。'));
 
   dialogBody.append(list);
 });

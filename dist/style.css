@@ -437,3 +437,22 @@ body{background:radial-gradient(ellipse at 50% -25%,#214953 0,transparent 58%),#
 .stage[data-phase=idle] .pack-scene{top:67px}
 .market-caption h2{margin-bottom:12px}.market-caption button{margin-top:auto}
 @media(max-width:700px){.top nav{grid-template-columns:repeat(4,minmax(0,1fr))}.stage:not([data-phase=reveal]) .stage-status{top:56px;font-size:11px}.stage[data-phase=idle] .pack-scene{top:63px}}
+
+/* Release 15: mobile-first redemption dialogs; preserve the original palette. */
+#dialog-body .gift-form,#dialog-body .cheat-form{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:start;gap:12px;margin:16px 0 0}
+#dialog-body .gift-form>* ,#dialog-body .cheat-form>*{min-width:0;max-width:100%}
+#dialog-body .gift-form .gift-input{width:100%;min-height:46px;margin:0;box-sizing:border-box;font-size:16px}
+#dialog-body :is(.gift-form,.cheat-form)>.primary{width:100%;min-height:44px;white-space:nowrap;writing-mode:horizontal-tb}
+#dialog-body .gift-result{grid-row:2;line-height:1.55;margin:0;font-size:13px;overflow-wrap:anywhere;color:#b7cbd6}
+#dialog-body .gift-form>.primary{grid-row:3}
+#dialog-body .number-field{margin:0;display:grid;gap:9px;min-width:0}
+#dialog-body .number-controls{width:100%;grid-template-columns:auto auto minmax(40px,1fr) auto auto;gap:5px}
+#dialog-body .number-controls button{white-space:nowrap;min-width:34px;padding:6px 8px;font-size:13px}
+#dialog-body .number-controls .gift-input{width:100%;min-height:40px;font-size:16px}
+#dialog-body .rarity-field .inline-filter{width:100%}
+#dialog-body .rarity-field .inline-filter summary{min-height:44px;font-size:15px}
+#dialog-body .rarity-field .inline-options{position:static;width:100%;max-width:100%;min-width:0;margin-top:5px;box-shadow:none}
+#dialog-body .rarity-field .inline-list{max-height:min(200px,30svh)}
+#dialog-body .cheat-form p{margin:0;line-height:1.5}
+body:has(#reward-flight .reward-stream) .stage[data-phase=idle] .stage-status{visibility:hidden}
+@media(max-width:360px){dialog:not(.level-up-dialog){padding:14px}#dialog-body .number-controls{gap:3px}#dialog-body .number-controls button{padding:5px;min-width:30px;font-size:12px}}

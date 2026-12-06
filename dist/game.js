@@ -18,9 +18,110 @@ const coreCreators = [
   ['FalseSymmetry', '建筑', 0], ['Zedaph', '红石', 0], ['Pixlriffs', '实况', 0], ['SB737', '挑战', 1]
 ].map(([name, category, rank], id) => ({id, name, category, rank, platform:id < 12 ? 'B站' : 'YouTube',group:hermits.has(id)?'Hermitcraft':undefined,...(creatorProfiles[id]||{}),...(typeof avatarCorrections!=='undefined'?avatarCorrections[id]:{})}));
 
+const unstableCreators=[
+  {
+    "id": 303000000290,
+    "name": "Wifies",
+    "category": "叙事",
+    "rank": 4,
+    "platform": "YouTube",
+    "url": "https://www.youtube.com/channel/UCiVJZlfcmWMUiXv5oywnDhQ",
+    "channelTitle": "Unstable Universe · Wifies",
+    "group": "Unstable SMP"
+  },
+  {
+    "id": 303000000291,
+    "name": "ManePear",
+    "category": "挑战",
+    "rank": 3,
+    "platform": "YouTube",
+    "url": "https://www.youtube.com/channel/UCu-bJoeEhX72x1R3ADEV-eg",
+    "channelTitle": "Unstable Universe · ManePear",
+    "group": "Unstable SMP"
+  },
+  {
+    "id": 303000000292,
+    "name": "Mapicc",
+    "category": "叙事",
+    "rank": 2,
+    "platform": "社区",
+    "url": "https://unstable-universe-mc.fandom.com/wiki/Mapicc",
+    "channelTitle": "Unstable Universe · 角色资料",
+    "group": "Unstable SMP",
+    "storyCharacter": true
+  },
+  {
+    "id": 303000000293,
+    "name": "Ashswagg",
+    "category": "叙事",
+    "rank": 3,
+    "platform": "社区",
+    "url": "https://unstable-universe-mc.fandom.com/wiki/Ashswagg",
+    "channelTitle": "Unstable Universe · 角色资料",
+    "group": "Unstable SMP",
+    "storyCharacter": true
+  },
+  {
+    "id": 303000000294,
+    "name": "EggChan",
+    "category": "叙事",
+    "rank": 2,
+    "platform": "社区",
+    "url": "https://unstable-universe-mc.fandom.com/wiki/All_Members",
+    "channelTitle": "Unstable Universe · 角色资料",
+    "group": "Unstable SMP",
+    "storyCharacter": true
+  },
+  {
+    "id": 303000000295,
+    "name": "Leow0ok",
+    "category": "叙事",
+    "rank": 2,
+    "platform": "社区",
+    "url": "https://unstable-universe-mc.fandom.com/wiki/All_Members",
+    "channelTitle": "Unstable Universe · 角色资料",
+    "group": "Unstable SMP",
+    "storyCharacter": true
+  },
+  {
+    "id": 303000000296,
+    "name": "ClownPierce",
+    "category": "挑战",
+    "rank": 4,
+    "platform": "社区",
+    "url": "https://unstable-universe-mc.fandom.com/wiki/All_Members",
+    "channelTitle": "Unstable Universe · 角色资料",
+    "group": "Unstable SMP",
+    "storyCharacter": true
+  },
+  {
+    "id": 303000000297,
+    "name": "TheobaldTheBird",
+    "category": "叙事",
+    "rank": 2,
+    "platform": "社区",
+    "url": "https://unstable-universe.com/",
+    "channelTitle": "Unstable Universe · 角色资料",
+    "group": "Unstable SMP",
+    "storyCharacter": true
+  },
+  {
+    "id": 303000000298,
+    "name": "Lomedy",
+    "category": "叙事",
+    "rank": 2,
+    "platform": "社区",
+    "url": "https://unstable-universe.com/",
+    "channelTitle": "Unstable Universe · 角色资料",
+    "group": "Unstable SMP",
+    "storyCharacter": true
+  }
+];
+const unstableExisting=new Set([303000000136,303000000138,303000000145,303000000146]);
 const supplementalCreators=[
+  ...unstableCreators,
   ...(typeof biliAdditions==='undefined'?[]:biliAdditions),
-  ...creatorExpansion,
+  ...creatorExpansion.map(item=>unstableExisting.has(item.id)?{...item,group:'Unstable SMP'}:item),
   ...biliSeason,
   ...biliWave,
   {id:303000000229,name:'Controls209',category:'实况',rank:6,platform:'社区',url:coreCreators[0].url,channelTitle:'不风采的琴 · 动画角色',avatar:'avatars/303000000229.webp',avatarProvided:true}
@@ -649,7 +750,7 @@ function cardFace({item,rank,isNew,layout='tile'},label=item.name,subtitle=item.
     art.classList.add('has-channel-avatar');
     art.append(avatar);
   }
-  const kind=make('span','creator-badge'+(item.chapter?' fiction-badge':''),item.chapter?'虚构创作者':'真实创作者');
+  const kind=make('span','creator-badge'+(item.chapter?' fiction-badge':''),item.chapter?'虚构创作者':item.storyCharacter?'剧集角色':'真实创作者');
   const flags=make('div','art-flags');
   flags.append(make('span','card-rarity',tiers[rank]));
   if(isNew)flags.append(make('span','new-flag','新卡'));
